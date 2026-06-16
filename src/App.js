@@ -1,5 +1,5 @@
 import React from 'react';
-import {Switch,Route} from "react-router-dom";
+import { Switch, Route } from "react-router-dom";
 import './App.css';
 import "bootstrap/dist/css/bootstrap.min.css";
 import Navbar from "./components/Navbar";
@@ -8,14 +8,17 @@ import Details from "./components/Details";
 import Cart from "./components/Cart";
 import Default from "./components/Default";
 import Modal from './components/Modal';
-import { ThemeConsumer } from './components/context/ThemeContexts'
+import { ThemeProvider } from './contexts/ThemeContext';
+import { CartProvider } from './contexts/CartContext';
+import { ProductProvider } from './contexts/ProductContext';
+import { useTheme } from './hooks/useTheme';
 
-function App() {
+// Inner component to use theme hook
+const AppContent = () => {
+  const { isDark } = useTheme();
+
   return (
-    <ThemeConsumer>
-    {({ theme }) => (
-    <React.Fragment>
-      <div className={theme? 'h-fit bg-slate-900' : 'h-fit'}>
+    <div className={isDark ? 'h-fit bg-slate-900' : 'h-fit'}>
       <Navbar />
       <Switch>
         <Route exact path="/" component={ProductList} />
@@ -24,11 +27,19 @@ function App() {
         <Route component={Default} />
       </Switch>
       <Modal />
-        </div>
-     
-    </React.Fragment>
-       )}
-       </ThemeConsumer>
+    </div>
+  );
+};
+
+function App() {
+  return (
+    <ThemeProvider>
+      <CartProvider>
+        <ProductProvider>
+          <AppContent />
+        </ProductProvider>
+      </CartProvider>
+    </ThemeProvider>
   );
 }
 
